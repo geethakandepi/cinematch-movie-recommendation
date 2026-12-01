@@ -1,4 +1,5 @@
 import os
+from werkzeug.exceptions import HTTPException
 from datetime import datetime, timedelta, timezone
 from functools import wraps
 
@@ -64,6 +65,14 @@ def cache_movie(movie):
 @app.get("/api/health")
 def health():
     return jsonify({"status": "ok", "application": "CineMatch API"})
+
+@app.route("/")
+def home():
+    return jsonify({
+        "status": "ok",
+        "application": "CineMatch API",
+        "message": "Backend is running successfully"
+    })
 
 
 @app.post("/api/auth/register")
@@ -220,6 +229,11 @@ def save_rating():
 @app.errorhandler(requests.RequestException)
 def tmdb_error(exc):
     return jsonify({"error": "Movie data service is temporarily unavailable", "detail": str(exc)}), 502
+
+
+@app.errorhandler(HTTPException)
+def handle_http_exception(exc):
+    return jsonify({"error": exc.description}), exc.code
 
 
 @app.errorhandler(Exception)
